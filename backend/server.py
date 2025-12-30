@@ -15,7 +15,8 @@ import io
 import PyPDF2
 from docx import Document
 from PIL import Image
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
 import json
@@ -30,8 +31,9 @@ db = client[os.environ['DB_NAME']]
 
 # Configure Gemini
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', 'buraya key gelecek')
+gemini_client = None
 if GEMINI_API_KEY and GEMINI_API_KEY != 'buraya key gelecek':
-    genai.configure(api_key=GEMINI_API_KEY)
+    gemini_client = genai.Client(api_key=GEMINI_API_KEY)
 
 # Create the main app
 app = FastAPI()
