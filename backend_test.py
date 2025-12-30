@@ -72,13 +72,15 @@ class BackendTester:
             
             if response.status_code == 200:
                 data = response.json()
-                if "id" in data and data.get("name") == folder_data["name"]:
-                    self.created_folder_id = data["id"]
+                # Handle both 'id' and '_id' field names
+                folder_id = data.get("id") or data.get("_id")
+                if folder_id and data.get("name") == folder_data["name"]:
+                    self.created_folder_id = folder_id
                     self.log_result("Create Folder", True, 
                                   f"Folder created successfully with ID: {self.created_folder_id}", data)
                 else:
                     self.log_result("Create Folder", False, 
-                                  "Response missing required fields (id, name)", data)
+                                  "Response missing required fields (id/_id, name)", data)
             else:
                 self.log_result("Create Folder", False, 
                               f"HTTP {response.status_code}: {response.text}", response.text)
