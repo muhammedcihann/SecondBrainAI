@@ -176,16 +176,16 @@ def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 200) -> List[st
 async def generate_embedding(text: str) -> List[float]:
     """Generate embedding using Gemini"""
     try:
-        if GEMINI_API_KEY == 'buraya key gelecek':
+        if GEMINI_API_KEY == 'buraya key gelecek' or gemini_client is None:
             # Return dummy embedding for testing
             return [0.1] * 768
         
-        result = genai.embed_content(
-            model="models/embedding-001",
-            content=text,
-            task_type="retrieval_document"
+        # Use new Gemini embeddings API
+        response = gemini_client.models.embed_content(
+            model='text-embedding-004',
+            contents=text
         )
-        return result['embedding']
+        return response.embeddings[0].values
     except Exception as e:
         logger.error(f"Embedding generation error: {e}")
         return [0.0] * 768
