@@ -126,16 +126,19 @@ def extract_text_from_docx(file_content: bytes) -> str:
 async def extract_text_from_image(file_content: bytes) -> str:
     """Extract text from image using Gemini Vision"""
     try:
-        if GEMINI_API_KEY == 'buraya key gelecek':
+        if GEMINI_API_KEY == 'buraya key gelecek' or gemini_client is None:
             return "[IMAGE: OCR not available - Please configure GEMINI_API_KEY]"
         
-        # Convert to PIL Image
-        image = Image.open(io.BytesIO(file_content))
+        # Convert to base64 for Gemini
+        import base64
+        image_b64 = base64.b64encode(file_content).decode('utf-8')
         
-        # Use Gemini Vision for OCR
-        model = genai.GenerativeModel('gemini-1.5-pro')
+        # Use new Gemini API
         prompt = "Extract all text from this image. If there's no text, describe what you see in detail."
-        response = await model.generate_content_async([prompt, image])
+        response = gemini_client.models.generate_content(
+            model='gemini-1.5-pro',
+            contents=[prompt, types.Part.from_bytes(data=file_content, mime_type='image/jpeg')]
+        )
         return response.text
     except Exception as e:
         logger.error(f"Image OCR error: {e}")
