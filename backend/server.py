@@ -338,11 +338,9 @@ async def chat(request: ChatRequest):
         context = "\n\n".join(context_parts)
         
         # Generate response using Gemini
-        if GEMINI_API_KEY == 'buraya key gelecek':
+        if GEMINI_API_KEY == 'buraya key gelecek' or gemini_client is None:
             response_text = "⚠️ GEMINI API KEY henüz ayarlanmadı. Lütfen backend/.env dosyasında GEMINI_API_KEY'i güncelleyin.\n\nBulduğum ilgili dökümanlar:\n" + context
         else:
-            model = genai.GenerativeModel('gemini-1.5-pro')
-            
             prompt = f"""Sen bir teknik dokümantasyon asistanısın. Sana verilen context'e dayanarak kullanıcının sorusunu yanıtla.
 
 Context (İlgili Dökümanlar):
@@ -356,7 +354,10 @@ Lütfen:
 3. Teknik ve detaylı bir yanıt ver
 4. Hangi dosyadan bilgi aldığını belirt"""
 
-            response = await model.generate_content_async(prompt)
+            response = gemini_client.models.generate_content(
+                model='gemini-1.5-pro',
+                contents=prompt
+            )
             response_text = response.text
         
         # Save chat history
