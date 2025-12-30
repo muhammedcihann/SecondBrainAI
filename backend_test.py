@@ -100,7 +100,7 @@ class BackendTester:
                     # Check if our created folder is in the list
                     found_test_folder = False
                     if self.created_folder_id:
-                        found_test_folder = any(f.get("id") == self.created_folder_id for f in data)
+                        found_test_folder = any(f.get("id") == self.created_folder_id or f.get("_id") == self.created_folder_id for f in data)
                     
                     details = f"Retrieved {folder_count} folders"
                     if found_test_folder:
